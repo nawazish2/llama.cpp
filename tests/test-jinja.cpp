@@ -557,6 +557,24 @@ static void test_loops(testing & t) {
         "empty"
     );
 
+    test_template(t, "for else does not run after break on first iteration",
+        "{% for i in [1, 2] %}x{% break %}{% else %}empty{% endfor %}",
+        json::object(),
+        "x"
+    );
+
+    test_template(t, "for else does not run when all iterations continue",
+        "{% for i in [1, 2] %}{% continue %}{% else %}empty{% endfor %}",
+        json::object(),
+        ""
+    );
+
+    test_template(t, "for else runs when loop filter rejects all items",
+        "{% for i in [1, 2] if i > 5 %}{{ i }}{% else %}empty{% endfor %}",
+        json::object(),
+        "empty"
+    );
+
     test_template(t, "nested for",
         "{% for i in a %}{% for j in b %}{{ i }}{{ j }}{% endfor %}{% endfor %}",
         {{"a", json::array({1, 2})}, {"b", json::array({"x", "y"})}},

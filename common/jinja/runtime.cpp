@@ -677,7 +677,6 @@ value for_statement::execute_impl(context & ctx) const {
         return mk_val<value_bool>(changed);
     });
 
-    bool noIteration = true;
     for (size_t i = 0; i < filtered_items.size(); i++) {
         JJ_DEBUG("For loop iteration %zu/%zu", i + 1, filtered_items.size());
         context loop_scope(scope);
@@ -705,11 +704,10 @@ value for_statement::execute_impl(context & ctx) const {
         } catch (const break_statement::signal &) {
             break;
         }
-        noIteration = false;
     }
 
     JJ_DEBUG("For loop complete, total iterations: %zu", filtered_items.size());
-    if (noIteration) {
+    if (filtered_items.empty()) {
         for (auto & stmt : default_block) {
             value val = stmt->execute(ctx);
             result->push_back(val);
